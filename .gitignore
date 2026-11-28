@@ -1,0 +1,9 @@
+# Built by training/prepare_data.sh (RecipeNLG must not be redistributed), the host
+# program and PlatformIO. The full-precision weights are on Hugging Face.
+data/
+weights/
+firmware/.pio/
+__pycache__/
+*.pt
+/recipe
+/hf-upload/

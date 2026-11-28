@@ -1,0 +1,28 @@
+# Ingredient words a method step can name. A method that names one its ingredient list
+# never mentions has strayed ("add the leeks" with no leeks listed). Built from the
+# commonest ingredient head words in the training data, singular forms.
+#
+# Used by train.py (ESP32AI_METHOD_WORDS, the method penalty) and pick_test.py (method
+# strays). Left out on purpose, because methods use them loosely or as verbs: salt,
+# pepper, oil, water, sauce, stock, juice, soup, mixture, cream, mince, olive (olive oil
+# listed as oil), pasta and fish (for a named kind), pastry, nut, meat, fruit, herb,
+# spice, seasoning, vegetable.
+onion cheese butter garlic sugar egg milk flour potato tomato capsicum rice parsley
+vinegar mushroom mustard banana carrot mayonnaise bean bacon celery chicken ginger basil
+cinnamon coriander oregano paprika prawn thyme honey wine vanilla chocolate margarine ham
+sausage cumin bread noodle steak chilli spinach lemon pea passata yoghurt nutmeg lettuce
+pumpkin rosemary cocoa breadcrumb cornflour beef almond walnut salsa chive cabbage
+tortilla pecan shallot zucchini salmon avocado cucumber oat tuna macaroni raisin broccoli
+coconut spaghetti sage mint apple marshmallow pork peanut lime strawberry leek cracker
+caper sherry tarragon horseradish pineapple buttermilk allspice coffee turmeric jalapeno
+biscuit beer asparagus squash peppercorn lamb chestnut marjoram rum turkey cayenne rocket
+mango mirin tofu molasses cherry grape orange chickpea blueberry oatmeal barley polenta
+scone lentil cashew crabmeat pesto pimiento date jam sauerkraut pepperoni radish
+fettuccine gravy kale vodka chutney cauliflower marmalade apricot raspberry brandy
+eggplant peach crouton penne couscous cheddar yeast pear beetroot mozzarella miso
+linguine liver drumstick parsnip prosciutto tortellini clam scallop bourbon baguette
+brisket cardamom turnip hazelnut quinoa cider watercress meatball lemongrass seaweed
+pistachio trout kielbasa salami gelatine feta okra saffron cod stuffing vermouth tequila
+espresso panko fennel tapioca pretzel pancetta oyster fig veal corn yolk sprout chestnut
+parmesan ricotta bacon anchovy artichoke celeriac dill mussel squid ham sultana
+currant rhubarb nectarine plum melon watermelon kiwi lychee pomegranate quince

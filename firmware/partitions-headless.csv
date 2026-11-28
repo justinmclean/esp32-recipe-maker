@@ -1,0 +1,5 @@
+# Name,    Type, SubType, Offset,    Size,      Flags
+# For an 8 MB board with no screen: a small app, then the recipe model (4.2 MB).
+nvs,       data, nvs,     0x9000,    0x5000,
+factory,   app,  factory, 0x10000,   0x100000,
+model,     data, 0x40,    0x110000,  0x500000,

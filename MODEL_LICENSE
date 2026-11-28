@@ -1,0 +1,8 @@
+The trained model (firmware/model/model.bin and the checkpoints it is exported from) is
+licensed under the Creative Commons Attribution-NonCommercial 4.0 International licence
+(CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
+
+It was trained on the Pixel Art Atlas (https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m)
+by Angais, released under CC0 1.0. Those sprites were generated with Krea 2; Krea claims
+no ownership of generated outputs, but the Krea 2 Community License's commercial-use terms
+apply to them. The model is therefore offered for non-commercial use only.
