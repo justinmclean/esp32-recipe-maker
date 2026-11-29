@@ -1,8 +1,9 @@
-The trained model (firmware/model/model.bin and the checkpoints it is exported from) is
-licensed under the Creative Commons Attribution-NonCommercial 4.0 International licence
-(CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
+The trained model (firmware/model/model.bin, weights/recipe-maker.safetensors and the
+checkpoints they are exported from) is licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/
 
-It was trained on the Pixel Art Atlas (https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m)
-by Angais, released under CC0 1.0. Those sprites were generated with Krea 2; Krea claims
-no ownership of generated outputs, but the Krea 2 Community License's commercial-use terms
-apply to them. The model is therefore offered for non-commercial use only.
+It was trained on RecipeNLG (https://recipenlg.cs.put.poznan.pl; Bień et al., 2020,
+https://aclanthology.org/2020.inlg-1.4/), converted to Australian style by
+training/convert_recipenlg.py. RecipeNLG's terms allow only non-commercial research and
+educational use, so the model is offered for non-commercial use only.
