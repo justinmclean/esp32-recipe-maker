@@ -136,12 +136,16 @@ written. On a CoreS3 this build writes about 7.5 tokens a second; other ESP32-S3
 
 ## Train it yourself
 
-1. Clone [slvDev/esp32-ai](https://github.com/slvDev/esp32-ai) at commit `52ebcbb`, set up
-   its environment, and apply `training/esp32-ai.patch` (training options: another data
-   folder, starting from saved weights, CPU training, and the three penalties):
+1. Clone [justinmclean/esp32-ai](https://github.com/justinmclean/esp32-ai), a fork of
+   [slvDev/esp32-ai](https://github.com/slvDev/esp32-ai) with the training options this
+   needs (another data folder, starting from saved weights, and the three penalties), check
+   out commit `8f00ca5`, the one this model was trained with, and set up its environment.
+   The same changes are in `training/esp32-ai.patch`, for applying to slvDev's commit
+   `52ebcbb` yourself.
 
    ```bash
-   git apply /path/to/esp32-recipe-maker/training/esp32-ai.patch
+   git clone https://github.com/justinmclean/esp32-ai.git ~/esp32-ai
+   git -C ~/esp32-ai checkout 8f00ca5
    ```
 
 2. Download `RecipeNLG_dataset.csv` (2.2 GB). The RecipeNLG project's own site is no longer

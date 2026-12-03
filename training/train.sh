@@ -2,8 +2,8 @@
 # Train the recipe model and export it for the device (firmware/model/model.bin), then run
 # the pick test: 20 recipes for each of 13 picks, scored for the main ingredient being in
 # the list, method strays (ingredients the method uses but the list lacks) and repeats.
-# About 80 minutes on an Apple M3 MacBook (GPU). Needs esp32-ai with esp32-ai.patch
-# applied, and the data from prepare_data.sh.
+# About 80 minutes on an Apple M3 MacBook (GPU). Needs justinmclean/esp32-ai
+# (or slvDev's esp32-ai with esp32-ai.patch applied), and the data from prepare_data.sh.
 #
 # Beyond next-token prediction, three penalties (unlikelihood training) push probability
 # away from listing an ingredient twice (ESP32AI_UL), a method using ingredients the list
