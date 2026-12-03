@@ -171,6 +171,30 @@ The conversion to Australian style is `training/convert_recipenlg.py`, with a te
 for every fix in `training/test_converter.py`. `training/audit_data.py` lists anything
 that still looks American, for review.
 
+### Run a model trained on another subject
+
+`host/run.c` is `host/recipe.c` cut down to take the prompt as token ids, so it runs any
+model exported by esp32-ai, with the device's inference code and 8-bit arithmetic. It
+stops at `<|endoftext|>`, as the device does. Regenerate `firmware/src/vocab.h` from your
+model's tokenizer first, then build it:
+
+```bash
+$ESP32AI/.venv/bin/python tools/make_vocab_h.py /path/to/tokenizer.json
+```
+
+```bash
+cc -O2 -o run host/run.c -lm
+```
+
+Pass the prompt as token ids from the same tokenizer:
+
+```bash
+./run -m /path/to/model.bin -n 3 $($ESP32AI/.venv/bin/python -c 'import sys; from tokenizers import Tokenizer; print(*Tokenizer.from_file(sys.argv[1]).encode(sys.argv[2]).ids)' /path/to/tokenizer.json "$(printf 'City: Hobart\nSeason: Winter\nDay: Sunday\nForecast:')")
+```
+
+`-t` sets the temperature (default 0.7) and `-s` the seed. Afterwards,
+`git checkout firmware/src/vocab.h` puts Recipe Maker's vocabulary back.
+
 ## Licences and credits
 
 - **Code:** MIT (`LICENSE`). `firmware/src/llm.h` is from
