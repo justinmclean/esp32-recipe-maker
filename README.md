@@ -144,10 +144,16 @@ written. On a CoreS3 this build writes about 7.5 tokens a second; other ESP32-S3
    git apply /path/to/esp32-recipe-maker/training/esp32-ai.patch
    ```
 
-2. Download `RecipeNLG_dataset.csv` (2.2 GB) from
-   [RecipeNLG](https://recipenlg.cs.put.poznan.pl). It is for non-commercial research and
-   educational use only, and you accept its terms to download it, so it is not included
-   here. Point `ESP32AI` at your esp32-ai checkout (default `~/esp32-ai`), then build the
+2. Download `RecipeNLG_dataset.csv` (2.2 GB). The RecipeNLG project's own site is no longer
+   reachable; this is the copy on Hugging Face it was trained from (the same file, byte for
+   byte). RecipeNLG is for non-commercial research and educational use only, so it is not
+   included here.
+
+   ```bash
+   hf download SandhyaKilari/RecipeNLG_dataset RecipeNLG_dataset.csv --repo-type dataset --local-dir data
+   ```
+
+   Point `ESP32AI` at your esp32-ai checkout (default `~/esp32-ai`), then build the
    training data (converting 2.2 million recipes takes a while):
 
    ```bash

@@ -108,7 +108,8 @@ pio run -e m5stack-cores3 -t upload
 
 ### Training Data
 
-[RecipeNLG](https://recipenlg.cs.put.poznan.pl) (2.2 million recipes from US websites),
+RecipeNLG (2.2 million recipes from US websites; the copy at
+[SandhyaKilari/RecipeNLG_dataset](https://huggingface.co/datasets/SandhyaKilari/RecipeNLG_dataset)),
 converted to Australian style by the repository's `training/convert_recipenlg.py`: metric
 units and standard can and packet sizes, Australian ingredient names and spelling, and
 Celsius. Each kept recipe is filed under a main and a kind of dish. About 9% of

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build the training data from RecipeNLG. Download RecipeNLG_dataset.csv yourself first
-# (2.2 GB, from https://recipenlg.cs.put.poznan.pl after accepting its terms: non-commercial
-# research and educational use only) and pass its path, or put it at data/RecipeNLG_dataset.csv.
+# (2.2 GB; RecipeNLG is for non-commercial research and educational use only):
+#   hf download SandhyaKilari/RecipeNLG_dataset RecipeNLG_dataset.csv --repo-type dataset --local-dir data
+# and pass its path, or leave it at data/RecipeNLG_dataset.csv.
 #
 #   1. test_converter.py   every fix so far has a case here; stop if one regresses
 #   2. convert_recipenlg   Australian units, names and spellings, filters (writes

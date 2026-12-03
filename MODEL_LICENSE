@@ -3,7 +3,7 @@ checkpoints they are exported from) is licensed under the Creative Commons
 Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0):
 https://creativecommons.org/licenses/by-nc/4.0/
 
-It was trained on RecipeNLG (https://recipenlg.cs.put.poznan.pl; Bień et al., 2020,
+It was trained on RecipeNLG (Bień et al., 2020,
 https://aclanthology.org/2020.inlg-1.4/), converted to Australian style by
 training/convert_recipenlg.py. RecipeNLG's terms allow only non-commercial research and
 educational use, so the model is offered for non-commercial use only.
