@@ -446,6 +446,18 @@ static char title[48];
 static void showMainPicker() { state = PICK_MAIN; drawMainPicker(); }
 static void showDishPicker() { state = PICK_DISH; drawDishPicker(pickMain); }
 
+// Prompt tokens before the last need every layer (their keys and values are cached) but not
+// the output head: nothing reads their scores. Swapping in a no-op head skips that work and
+// changes no output. From msb-msb/esp32-ai (PREFILL_SKIP).
+static void headSkip(const QT *, const float *, float *) {}
+static void forwardPrompt(int tok, int p, bool last) {
+  if (last) { llm_forward(&model, tok, p, &s); return; }
+  void (*head)(const QT *, const float *, float *) = model.head_matvec;
+  model.head_matvec = headSkip;
+  llm_forward(&model, tok, p, &s);
+  model.head_matvec = head;
+}
+
 static void startRecipe(int m, int d) {
   pickMain = m; pickDish = d;
   snprintf(title, sizeof title, "%s %s", MAIN_LABEL[m], DISH_LABEL[d]);
@@ -454,7 +466,7 @@ static void startRecipe(int m, int d) {
   Serial.printf("\n>>> Main: %s, Dish: %s\n", MAIN_LABEL[m], DISH_LABEL[d]);
   pos = 0; step = 0;
   for (int i = 0; i < PROMPT_LEN[m][d]; i++)
-    llm_forward(&model, PROMPT_IDS[m][d][i], pos++, &s);
+    forwardPrompt(PROMPT_IDS[m][d][i], pos++, i == PROMPT_LEN[m][d] - 1);
   maxSteps = model.c.seq_len - pos;
   if (maxSteps > N_GENERATE) maxSteps = N_GENERATE;
   t_start = esp_timer_get_time();
