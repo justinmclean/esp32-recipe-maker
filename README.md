@@ -23,18 +23,22 @@ The same files, with a model card and the full-precision weights for fine-tuning
 `training/weights.py` turns those weights into a checkpoint training can start from.
 
 `model.bin` is the device format: 4-bit weights in the layout from
-[slvDev/esp32-ai](https://github.com/slvDev/esp32-ai), whose inference code
-(`firmware/src/llm.h`) runs it.
+[slvDev/esp32-ai](https://github.com/slvDev/esp32-ai). The inference code in
+`firmware/src` (`llm.h`, `llm_s3.h` and `llm_s3_dot.S`) is from
+[justinmclean/esp32-ai](https://github.com/justinmclean/esp32-ai) at commit `074f6bd`,
+which adds the ESP32-S3's vector instructions, a quantised attention cache and the second
+core: 6.2 tokens a second became 9.7.
 
 ## How it works
 
 - **A recipe is text:** the device feeds the model `Main: pumpkin`, `Dish: soup` and
   `Title:`, and the model writes the rest (title, ingredients, method) one token at a
-  time, at 6 to 7 tokens a second.
+  time, at 9 to 10 tokens a second.
 - **The model** has 8.2 million parameters, but most are lookup tables: 6.3 million are
   per-layer embeddings and 0.8 million the token embedding, read straight from flash.
-  The 1.1 million in the transformer core (6 layers, width 96) do the work, staged as
-  8-bit values in PSRAM. This layout is the point of
+  The 1.1 million in the transformer core (6 layers, width 96) do the work, on the
+  ESP32-S3's vector instructions, with 200 KB of them in internal RAM. This layout is the
+  point of
   [slvDev/esp32-ai](https://github.com/slvDev/esp32-ai).
 - **Trained on RecipeNLG** (2.2 million recipes from US websites), converted to
   Australian style: metric units and standard can sizes, Australian names (capsicum,
@@ -131,7 +135,7 @@ pio run -e esp32s3-headless -t upload
 ```
 
 Then type a pick over serial (`chicken curry`) and the recipe comes back as it is
-written. On a CoreS3 this build writes about 7.5 tokens a second; other ESP32-S3 boards at
+written. On a CoreS3 this build writes about 18.5 tokens a second; other ESP32-S3 boards at
 240 MHz should be similar, but PSRAM speed varies between boards.
 
 ## Train it yourself
@@ -201,8 +205,10 @@ Pass the prompt as token ids from the same tokenizer:
 
 ## Licences and credits
 
-- **Code:** MIT (`LICENSE`). `firmware/src/llm.h` is from
-  [slvDev/esp32-ai](https://github.com/slvDev/esp32-ai), MIT (`LICENSE-esp32-ai`).
+- **Code:** MIT (`LICENSE`). `firmware/src/llm.h`, `llm_s3.h` and `llm_s3_dot.S` are from
+  [justinmclean/esp32-ai](https://github.com/justinmclean/esp32-ai), a fork of
+  [slvDev/esp32-ai](https://github.com/slvDev/esp32-ai), MIT (`LICENSE-esp32-ai`), with
+  vector kernels from [msb-msb/esp32-ai](https://github.com/msb-msb/esp32-ai) (MIT).
 - **Model:** CC BY-NC 4.0 (`MODEL_LICENSE`). It is trained on RecipeNLG
   ([Bień et al., 2020](https://aclanthology.org/2020.inlg-1.4/)), whose terms allow only
   non-commercial research and educational use, so the model is for non-commercial use.

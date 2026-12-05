@@ -9,6 +9,7 @@
 #include "esp_random.h"
 
 #define LLM_INT8_ACT 1
+#include "llm_s3.h"     // the ESP32-S3 vector kernels; before llm.h
 #include "llm.h"
 #include "vocab.h"
 #include "picks.h"
@@ -19,6 +20,8 @@
 static const int N_GENERATE = 240;
 static const float TEMPERATURE = 0.7f;
 static const int TOP_K = 40;
+// Internal RAM left free after the fastest weights move there from PSRAM.
+static const size_t SRAM_RESERVE = 48 * 1024;
 
 static Model model;
 static Scratch s;
@@ -45,40 +48,31 @@ static bool load() {
   s.att = (float *)ps(D * 4); s.g1 = (float *)ps(F * 4); s.g2 = (float *)ps((P > F ? P : F) * 4);
   s.ple = (float *)ps(L * P * 4); s.tmpP = (float *)ps(L * P * 4); s.trow = (float *)ps(L * P * 4);
   s.scores = (float *)ps(S * 4); s.logits = (float *)ps(model.out_vocab * 4);
-  s.kcache = (float *)ps((size_t)L * S * D * 4); s.vcache = (float *)ps((size_t)L * S * D * 4);
-  if (!s.kcache || !s.vcache) { Serial.println("not enough memory: this needs an ESP32-S3 with PSRAM"); return false; }
-  if (llm_stage_core_int8_alloc(&model, ps) != llm_core_stage_count(&model)) { Serial.println("staging failed"); return false; }
-  void *head = ps(llm_stage_int8_bytes(&model.out_head));
-  if (!head) { Serial.println("staging failed"); return false; }
-  llm_stage_int8(&model.out_head, head);
-  Serial.printf("recipe model loaded: %d layers, width %d\n", L, D);
+  // The attention cache in 8-bit keys and 16-bit values (LLM_KV_QUANT), in place of floats.
+  void *kv = ps(llm_kv_main_bytes(&model)), *keys = ps(llm_kv_key_bytes(&model));
+  void *hot = heap_caps_malloc(llm_kv_hot_bytes(&model), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  if (!kv || !keys || !hot) { Serial.println("not enough memory: this needs an ESP32-S3 with PSRAM"); return false; }
+  llm_kv_quant_bind(&model, &s, kv, keys, hot);
+  // The S3's vector instructions on both cores, with as many weights in internal RAM as
+  // leaves SRAM_RESERVE. If this fails, the portable code still runs, more slowly.
+  size_t free_sram = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+  int n = llm_s3_init(&model, NULL, 1, free_sram > SRAM_RESERVE ? free_sram - SRAM_RESERVE : 0);
+  Serial.printf("recipe model loaded: %d layers, width %d, llm_s3_init %d, %u KB of weights in "
+                "internal RAM\n", L, D, n, (unsigned)(llm_s3_sram_used / 1024));
   return true;
 }
 
 static int sample(const float *logits, int n) {
-  static int idx[TOP_K];
-  static float val[TOP_K], pr[TOP_K];
-  int cnt = 0;
-  for (int v = 0; v < n; v++) {
-    float x = logits[v];
-    if (cnt < TOP_K || x > val[TOP_K - 1]) {
-      int i = cnt < TOP_K ? cnt++ : TOP_K - 1;
-      while (i > 0 && val[i - 1] < x) { val[i] = val[i - 1]; idx[i] = idx[i - 1]; i--; }
-      val[i] = x; idx[i] = v;
-    }
-  }
-  float mx = val[0], sum = 0.f;
-  for (int i = 0; i < cnt; i++) { pr[i] = expf((val[i] - mx) / TEMPERATURE); sum += pr[i]; }
-  float r = (esp_random() / 4294967296.0f) * sum;
-  for (int i = 0; i < cnt; i++) { r -= pr[i]; if (r <= 0.f) return idx[i]; }
-  return idx[cnt - 1];
+  return llm_sample_top_k(logits, n, TOP_K, TEMPERATURE, esp_random() / 4294967296.0f);
 }
 
 static void write_recipe(int m, int d) {
   Serial.printf("\n>>> Main: %s, Dish: %s\n", MAIN_LABEL[m], DISH_LABEL[d]);
   int64_t t0 = esp_timer_get_time();
   int pos = 0, step = 0;
-  for (int i = 0; i < PROMPT_LEN[m][d]; i++) llm_forward(&model, PROMPT_IDS[m][d][i], pos++, &s);
+  // Prompt tokens before the last skip the output head: nothing reads their scores.
+  for (int i = 0; i < PROMPT_LEN[m][d]; i++)
+    llm_forward_prompt(&model, PROMPT_IDS[m][d][i], pos++, &s, i == PROMPT_LEN[m][d] - 1);
   int max_steps = model.c.seq_len - pos < N_GENERATE ? model.c.seq_len - pos : N_GENERATE;
   for (; step < max_steps; step++) {
     int tok = sample(s.logits, model.out_vocab);
