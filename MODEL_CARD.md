@@ -125,12 +125,15 @@ from Australian websites appear three times.
 Next-token prediction, plus three unlikelihood penalties inside each recipe: against
 listing an ingredient already listed (weight 3), against a method using ingredient words
 its list lacks (weight 3) and against repeating a word within a list in a method step
-(weight 1).
+(weight 1). Then 1,000 steps of quantisation-aware training: each step runs on the weights
+rounded to 4 bits as the device holds them and updates the full-precision ones. Rounding
+cost the model 0.112 in held-out loss before this stage and 0.004 after it.
 
 #### Training Hyperparameters
 
 - 20,000 steps, batch 16 x 256 tokens, AdamW, learning rate 1e-3 with 200 warmup steps
   and cosine decay
+- Quantisation-aware fine-tune: 1,000 steps, learning rate 1e-4 with 20 warmup steps
 - **Training regime:** fp32; each training window starts at the start of a recipe
 
 #### Speeds, Sizes, Times
@@ -138,7 +141,7 @@ its list lacks (weight 3) and against repeating a word within a list in a method
 - 8,177,120 parameters: 1,099,232 in the transformer core, 6,291,456 in the per-layer
   embedding table and 786,432 in the token embedding (also the output layer)
 - 4.2 MB on the device at 4 bits
-- About 80 minutes of training on an Apple M3 MacBook
+- About 85 minutes of training on an Apple M3 MacBook
 - 9 to 10 tokens a second on an ESP32-S3 at 240 MHz; a recipe takes 10 to 25 seconds
 
 ## Evaluation
@@ -146,7 +149,8 @@ its list lacks (weight 3) and against repeating a word within a list in a method
 ### Testing Data, Factors & Metrics
 
 260 recipes, 20 for each of 13 picks covering every kind of dish, at temperature 0.7,
-checked by the repository's `training/pick_test.py` for:
+written with the weights rounded to 4 bits as on the device and checked by the
+repository's `training/pick_test.py` for:
 
 - **Layout:** a title, an ingredient list and a numbered method.
 - **Main in the list:** the main ingredient picked appears in the ingredient list.
@@ -157,12 +161,14 @@ checked by the repository's `training/pick_test.py` for:
 
 | | Recipes |
 |---|---|
-| Layout right | 252 of 260 |
-| Main ingredient in the list | 240 of 260 (92%) |
-| Method strays | 13 of 260 (5%) |
-| Ingredient listed twice | 13 of 260 (5%) |
+| Layout right | 251 of 260 |
+| Main ingredient in the list | 236 of 260 (91%) |
+| Method strays | 20 of 260 (8%) |
+| Ingredient listed twice | 7 of 260 (3%) |
 
-Validation loss 1.965 (perplexity 7.1).
+Validation loss on the device's 4-bit weights 1.976 (perplexity 7.2). Before the
+quantisation-aware fine-tune it was 2.050, with the main ingredient in 220 of 260 lists and
+an ingredient listed twice in 20.
 
 ## Technical Specifications
 

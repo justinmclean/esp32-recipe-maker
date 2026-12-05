@@ -168,7 +168,7 @@ written. On a CoreS3 this build writes about 18.5 tokens a second; other ESP32-S
    training/prepare_data.sh /path/to/RecipeNLG_dataset.csv
    ```
 
-3. Train, export the model into `firmware/model` and run the pick test (about 80 minutes
+3. Train, export the model into `firmware/model` and run the pick test (about 85 minutes
    on an M3 MacBook):
 
    ```bash
