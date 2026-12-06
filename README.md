@@ -27,13 +27,14 @@ The same files, with a model card and the full-precision weights for fine-tuning
 `firmware/src` (`llm.h`, `llm_s3.h` and `llm_s3_dot.S`) is from
 [justinmclean/esp32-ai](https://github.com/justinmclean/esp32-ai) at commit `074f6bd`,
 which adds the ESP32-S3's vector instructions, a quantised attention cache and the second
-core: 6.2 tokens a second became 9.7.
+core: 6.2 tokens a second became 9.7. Sending only the rows of the screen that changed,
+instead of the whole view, took it to about 17.
 
 ## How it works
 
 - **A recipe is text:** the device feeds the model `Main: pumpkin`, `Dish: soup` and
   `Title:`, and the model writes the rest (title, ingredients, method) one token at a
-  time, at 9 to 10 tokens a second.
+  time, at about 17 tokens a second.
 - **The model** has 8.2 million parameters, but most are lookup tables: 6.3 million are
   per-layer embeddings and 0.8 million the token embedding, read straight from flash.
   The 1.1 million in the transformer core (6 layers, width 96) do the work, on the

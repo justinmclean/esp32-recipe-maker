@@ -255,6 +255,18 @@ static int viewH(bool buttons) { return screenH - BAR_H - (buttons ? BTN_STRIP :
 
 static bool follow = true;   // while writing, keep the newest line in view
 
+// What the screen already shows, so a token that doesn't scroll the view sends only the
+// rows it changed (usually one line of text) rather than the whole view.
+static int  shownViewY = -1;               // viewY of the last push; -1: send everything
+static bool shownBar = false;              // that push left room for the scroll bar
+static int  dirtyTop = CANVAS_H, dirtyBot = 0;   // canvas rows changed since then
+static int  drawnBot = 0;                  // bottom of what is drawn in the canvas
+
+static void markDirty(int top, int bot) {
+  if (top < dirtyTop) dirtyTop = top;
+  if (bot > dirtyBot) dirtyBot = bot;
+}
+
 static void pushView(bool buttons) {
   int vh = viewH(buttons);
   int maxY = contentH - vh;
@@ -265,10 +277,20 @@ static void pushView(bool buttons) {
   // painted around the bar rather than cleared first, so the bar does not flicker
   // as each token is drawn.
   bool bar = contentH > vh;
+  int a = viewY, b = viewY + vh;           // canvas rows to send
+  if (!buttons && viewY == shownViewY && bar == shownBar) {
+    if (dirtyTop > a) a = dirtyTop;
+    if (dirtyBot < b) b = dirtyBot;
+  }
   M5.Display.startWrite();
-  M5.Display.setClipRect(0, BAR_H, bar ? screenW - 4 : screenW, vh);
-  page.pushSprite(0, BAR_H - viewY);
-  M5.Display.clearClipRect();
+  if (b > a) {
+    M5.Display.setClipRect(0, BAR_H + a - viewY, bar ? screenW - 4 : screenW, b - a);
+    page.pushSprite(0, BAR_H - viewY);
+    M5.Display.clearClipRect();
+  }
+  shownViewY = buttons ? -1 : viewY;
+  shownBar = bar;
+  dirtyTop = CANVAS_H; dirtyBot = 0;
   if (bar) {
     int barH = vh * vh / contentH;
     if (barH < 16) barH = 16;
@@ -341,14 +363,21 @@ static int drawLine(const char *text, int y) {
 }
 
 static void redrawCurrentLine() {
-  page.fillRect(0, lineY, screenW, CANVAS_H - lineY, TFT_BLACK);
+  // Below the current line the canvas is already black: clear only what it drew last time.
+  int oldBot = drawnBot > lineY ? drawnBot : lineY;
+  page.fillRect(0, lineY, screenW, oldBot - lineY, TFT_BLACK);
+  markDirty(lineY, oldBot);
+  drawnBot = lineY;
   cur[curLen] = 0;
   int h = drawLine(cur, lineY);
   contentH = lineY + h;
+  drawnBot = contentH;
+  markDirty(lineY, contentH);
 }
 
 static void newRecipeView() {
   page.fillScreen(TFT_BLACK);
+  shownViewY = -1; drawnBot = 0;
   curLen = 0; lineY = 4; lineNo = 0; contentH = 0; viewY = 0; section = false;
   follow = true;
   M5.Display.fillRect(0, BAR_H, screenW, screenH - BAR_H, TFT_BLACK);

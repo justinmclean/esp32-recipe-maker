@@ -36,7 +36,7 @@ rest of the recipe as text. There are 14 mains (chicken, beef, lamb, pork, prawn
 pasta, rice, eggs, potato, pumpkin, mushroom, chocolate, banana) and 12 kinds of dish
 (soup, salad, curry, stir-fry, pasta, stew, roast, pie, BBQ, patties, dessert, anything);
 110 of the pairs have enough training recipes to use. It runs on the ESP32-S3 with 4-bit
-weights at 9 to 10 tokens a second.
+weights at about 17 tokens a second.
 
 - **Developed by:** Justin McLean
 - **Model type:** decoder-only transformer with per-layer embeddings, byte-level BPE
@@ -142,7 +142,7 @@ cost the model 0.112 in held-out loss before this stage and 0.004 after it.
   embedding table and 786,432 in the token embedding (also the output layer)
 - 4.2 MB on the device at 4 bits
 - About 85 minutes of training on an Apple M3 MacBook
-- 9 to 10 tokens a second on an ESP32-S3 at 240 MHz; a recipe takes 10 to 25 seconds
+- About 17 tokens a second on an ESP32-S3 at 240 MHz; a recipe takes 6 to 15 seconds
 
 ## Evaluation
 
