@@ -13,7 +13,7 @@
 
 #include <M5Unified.h>
 #include "esp_partition.h"
-#include "model_dir.h"
+#include "model_card.h"   // and model_dir.h
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "esp_random.h"
@@ -98,19 +98,13 @@ static void alloc_scratch() {
                     sram_or_die(llm_kv_hot_bytes(&model), "kv temporaries"));
 }
 
+// The recipe model, and not another model left in flash (TinyStories' has 32,768 words).
+static bool isRecipe(const uint8_t *b) { return !llm_load(b, &model) && model.out_vocab == VOCAB_N; }
+
 static void load_model() {
-  const esp_partition_t *part = esp_partition_find_first(
-      ESP_PARTITION_TYPE_DATA, (esp_partition_subtype_t)0x40, "model");
-  if (!part) fatal("model partition not found (pio run -t upload_model)");
-  const void *base;
-  esp_partition_mmap_handle_t h;
-  size_t off = model_dir_find(part, "recipe", 0);   // the lookup table, else the partition's start
-  if (esp_partition_mmap(part, off, part->size - off, ESP_PARTITION_MMAP_DATA, &base, &h) != ESP_OK)
-    fatal("mmap failed");
-  if (llm_load((const uint8_t *)base, &model))
-    fatal("bad model magic (pio run -t upload_model)");
-  // The TinyStories model uses a 32,768 vocabulary: catch a model that was not reflashed.
-  if (VOCAB_N != model.out_vocab) fatal("not the recipe model: pio run -t upload_model");
+  // From flash if it is there, else from the card (model_card.h).
+  if (!model_flash("recipe", 0, isRecipe) && !model_card("recipe", isRecipe))
+    fatal("no recipe model in flash (pio run -t upload_model) or on the card (/models/recipe/model.bin)");
 
   alloc_scratch();
   copy_norms_to_sram();
